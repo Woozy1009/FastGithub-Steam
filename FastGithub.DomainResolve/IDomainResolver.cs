@@ -1,0 +1,98 @@
+﻿using System.Collections.Generic;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace FastGithub.DomainResolve
+{
+    /// <summary>
+    /// 域名解析器
+    /// </summary>
+    public interface IDomainResolver
+    { 
+        /// <summary>
+        /// 解析所有ip
+        /// </summary>
+        /// <param name="endPoint">节点</param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        IAsyncEnumerable<IPAddress> ResolveAsync(DnsEndPoint endPoint, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// 对所有节点进行测速
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        Task TestSpeedAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// 刷新所有域名的IP（清空所有缓存并重新解析测速）
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        Task<RefreshIpResult> RefreshAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// 刷新所有域名的IP（优先使用在线hosts源，未覆盖的域名回退DNS查询）
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        Task<RefreshIpResult> RefreshHostsAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// 刷新指定站点分组的域名IP（github/steam），只清该组域名的缓存并重新测速
+        /// </summary>
+        /// <param name="siteGroup">站点分组名</param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        Task<RefreshIpResult> RefreshSiteGroupAsync(string siteGroup, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// 获取各站点分组的加速状态：域名数、可用IP数、最近一次刷新时间
+        /// </summary>
+        /// <returns></returns>
+        Dictionary<string, SiteGroupStatus> GetSiteGroupStatus();
+
+        /// <summary>
+        /// 获取指定站点分组的每域名明细（供设置页详细状态展示）
+        /// </summary>
+        /// <param name="siteGroup">站点分组名</param>
+        /// <returns></returns>
+        SiteGroupDetail GetSiteDetail(string siteGroup);
+
+        /// <summary>
+        /// 上报请求阶段连接失败的IP，使其短期不再被优先选中
+        /// </summary>
+        /// <param name="address">失败的IP</param>
+        void ReportFailure(IPAddress address);
+
+        /// <summary>
+        /// 刷新单个域名的候选IP（请求阶段连接失败后的定向快速恢复，带短冷却）
+        /// </summary>
+        /// <param name="endPoint">域名节点</param>
+        /// <param name="cancellationToken"></param>
+        /// <returns>是否完成了一次恢复探测并更新了候选列表</returns>
+        Task<bool> RefreshDomainAsync(DnsEndPoint endPoint, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// 上报某个域名请求阶段连接/读超时的IP，只影响该域名的候选池
+        /// </summary>
+        /// <param name="endPoint">域名节点</param>
+        /// <param name="address">失败的IP</param>
+        void ReportFailure(DnsEndPoint endPoint, IPAddress address);
+
+        /// <summary>
+        /// 上报请求阶段连接成功的IP，使其在后续同名域名的请求中优先被选中
+        /// </summary>
+        /// <param name="endPoint">域名节点</param>
+        /// <param name="address">成功的IP</param>
+        void ReportSuccess(DnsEndPoint endPoint, IPAddress address);
+
+        /// <summary>
+        /// 判断IP是否已被上报失败（短期拉黑）
+        /// </summary>
+        /// <param name="address">IP</param>
+        /// <returns></returns>
+        bool IsFailed(IPAddress address);
+    }
+}

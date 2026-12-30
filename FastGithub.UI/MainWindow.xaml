@@ -1,0 +1,196 @@
+<Window x:Class="FastGithub.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:FastGithub.UI"
+        mc:Ignorable="d"
+        Title="FG-Steam" Height="620" Width="760" MinHeight="460" MinWidth="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#fafafa"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <!-- 全局配色：白底 + 灰阶，强调用深灰，不用蓝色 -->
+        <SolidColorBrush x:Key="BrushWindowBg" Color="#fafafa"/>
+        <SolidColorBrush x:Key="BrushCardBg" Color="#ffffff"/>
+        <SolidColorBrush x:Key="BrushBorder" Color="#e0e0e0"/>
+        <SolidColorBrush x:Key="BrushTextPrimary" Color="#212121"/>
+        <SolidColorBrush x:Key="BrushTextSecondary" Color="#757575"/>
+        <SolidColorBrush x:Key="BrushAccent" Color="#424242"/>
+        <SolidColorBrush x:Key="BrushHover" Color="#f0f0f0"/>
+        <SolidColorBrush x:Key="BrushPageBg" Color="#fafafa"/>
+
+        <!-- 齿轮按钮：状态栏最左侧，点击在主界面与设置间切换 -->
+        <Style x:Key="GearButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Margin" Value="6,0,2,0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTip" Value="设置（再次点击返回）"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <Path x:Name="gear" Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"
+                                  Fill="{StaticResource BrushTextSecondary}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource BrushHover}" TargetName="bg"/>
+                                <Setter Property="Fill" Value="{StaticResource BrushAccent}" TargetName="gear"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 扁平按钮：白底灰边，悬停浅灰 -->
+        <Style x:Key="FlatButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinWidth" Value="96"/>
+            <Setter Property="Background" Value="{StaticResource BrushCardBg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource BrushHover}" TargetName="bg"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <!-- 全窗系统一实心色 -->
+    <Grid Background="{StaticResource BrushWindowBg}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 主内容区：主视图（流量+日志上下分栏）与设置视图二选一 -->
+        <Grid x:Name="mainView" Grid.Row="0" Margin="10">
+            <Grid.RowDefinitions>
+                <!-- 流量区占满剩余空间；快速设置区按内容自适应高度，按钮不被压缩 -->
+                <RowDefinition Height="*" MinHeight="160"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto" MinHeight="180"/>
+            </Grid.RowDefinitions>
+
+            <!-- 上半：流量（卡片式内框，与设置页卡片风格一致） -->
+            <Border Grid.Row="0" Background="{StaticResource BrushCardBg}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="4">
+                <local:FlowChart Margin="16"/>
+            </Border>
+
+            <!-- 中间拖拽条（透明，靠悬停反馈） -->
+            <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" Background="Transparent" ShowsPreview="True"/>
+
+            <!-- 下半：IP 快速设置（卡片式内框） -->
+            <Border Grid.Row="2" Background="{StaticResource BrushCardBg}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="4">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="IP 快速设置" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}" Margin="0,0,0,10"/>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- GitHub 快速设置 -->
+                        <Border Grid.Column="0" Background="{StaticResource BrushPageBg}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="4" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="GitHub" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,6"/>
+                                <CheckBox x:Name="mainGithubEnabledCheckBox" Content="启用加速" Checked="MainSiteGroup_Changed" Unchecked="MainSiteGroup_Changed" Tag="github"/>
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="自动更新" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="mainGithubIntervalComboBox" Grid.Column="1" HorizontalAlignment="Stretch" FontSize="12" SelectionChanged="MainGithubInterval_Changed">
+                                        <ComboBoxItem Content="不自动" Tag="0"/>
+                                        <ComboBoxItem Content="6 小时" Tag="6"/>
+                                        <ComboBoxItem Content="12 小时" Tag="12"/>
+                                        <ComboBoxItem Content="24 小时" Tag="24"/>
+                                        <ComboBoxItem Content="3 天" Tag="72"/>
+                                    </ComboBox>
+                                </Grid>
+                                <Button Style="{StaticResource FlatButtonStyle}" Content="立即更新 IP" Click="MainRefreshGithub_Click" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Steam 快速设置 -->
+                        <Border Grid.Column="2" Background="{StaticResource BrushPageBg}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="4" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="Steam" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,6"/>
+                                <CheckBox x:Name="mainSteamEnabledCheckBox" Content="启用加速" Checked="MainSiteGroup_Changed" Unchecked="MainSiteGroup_Changed" Tag="steam"/>
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="自动更新" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="mainSteamIntervalComboBox" Grid.Column="1" HorizontalAlignment="Stretch" FontSize="12" SelectionChanged="MainSteamInterval_Changed">
+                                        <ComboBoxItem Content="不自动" Tag="0"/>
+                                        <ComboBoxItem Content="6 小时" Tag="6"/>
+                                        <ComboBoxItem Content="12 小时" Tag="12"/>
+                                        <ComboBoxItem Content="24 小时" Tag="24"/>
+                                        <ComboBoxItem Content="3 天" Tag="72"/>
+                                    </ComboBox>
+                                </Grid>
+                                <Button Style="{StaticResource FlatButtonStyle}" Content="立即更新 IP" Click="MainRefreshSteam_Click" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 设置视图：默认隐藏，齿轮按钮切换 -->
+        <local:SettingsPage x:Name="settingsView" Grid.Row="0" Visibility="Collapsed"/>
+
+        <!-- 问答视图：默认隐藏，设置页内入口切换 -->
+        <local:IssuesWebbrowser x:Name="qaView" Grid.Row="0" Visibility="Collapsed"/>
+
+        <!-- 状态栏：加速状态一行 + 设置按钮（右下角），背景与窗口统一 -->
+        <Border Grid.Row="1" Background="{StaticResource BrushWindowBg}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="16 6" VerticalAlignment="Center">
+                    <TextBlock x:Name="statusGithub" Text="GitHub -" FontSize="12" Foreground="{StaticResource BrushTextSecondary}"/>
+                    <TextBlock Text="  |  " FontSize="12" Foreground="{StaticResource BrushBorder}"/>
+                    <TextBlock x:Name="statusSteam" Text="Steam -" FontSize="12" Foreground="{StaticResource BrushTextSecondary}"/>
+                    <TextBlock Text="  |  " FontSize="12" Foreground="{StaticResource BrushBorder}"/>
+                    <TextBlock x:Name="statusLatency" Text="延迟 -" FontSize="12" Foreground="{StaticResource BrushTextSecondary}"/>
+                    <TextBlock Text="  |  " FontSize="12" Foreground="{StaticResource BrushBorder}"/>
+                    <TextBlock x:Name="statusUpdated" Text="-" FontSize="12" Foreground="{StaticResource BrushTextSecondary}"/>
+                </StackPanel>
+                <Button x:Name="settingsButton" Grid.Column="1" Style="{StaticResource FlatButtonStyle}" Content="设置" Margin="0,4,12,4" Click="GearButton_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
