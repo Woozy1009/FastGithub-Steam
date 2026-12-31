@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -141,8 +141,8 @@ namespace FastGithub.UI
         private const string AppId = "fastgithub";
         // 更新通道留空：本分支为自定义构建，不指向上游仓库，避免自动更新覆盖本地改动。
         // 将来建好自己的仓库分支后，把 latest.json 清单地址填在这里即可恢复自动更新。
-        private const string UpdateChannelRaw = "";
-        private const string UpdateChannelRelease = "";
+        private const string UpdateChannelRaw = "https://raw.githubusercontent.com/Woozy1009/FastGithub-Steam/master/latest.json";
+        private const string UpdateChannelRelease = "https://github.com/Woozy1009/FastGithub-Steam/releases/latest/download/latest.json";
         private const string UserAgent = "FastGithub.AutoUpdater/2.7.1";
 
         /// <summary>
