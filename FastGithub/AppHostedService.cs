@@ -1,4 +1,4 @@
-﻿using FastGithub.Configuration;
+using FastGithub.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -61,9 +61,17 @@ namespace FastGithub
         /// <returns></returns>
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            await Task.Delay(TimeSpan.FromSeconds(1d), stoppingToken);
+            // 启动后先检查一次系统代理设置，随后不再阻塞主循环
             await this.CheckFastGithubProxyAsync(stoppingToken);
-            await this.WaitForParentProcessExitAsync(stoppingToken);
+
+            // 并发等待父进程退出：UI 窗口关闭后，后端应自动停止，避免孤儿进程
+            var parentExitTask = this.WaitForParentProcessExitAsync(stoppingToken);
+
+            // 保持后端运行，直到取消令牌或父进程退出
+            await Task.WhenAny(
+                Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken),
+                parentExitTask
+            );
         }
 
 
